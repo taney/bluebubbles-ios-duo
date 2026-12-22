@@ -259,6 +259,7 @@ class Settings {
   final RxBool useDesktopAccent = RxBool(false);
 
   Future<DisplayMode> getDisplayMode() async {
+    if (kIsWeb || !Platform.isAndroid) return DisplayMode.auto;
     List<DisplayMode> modes = await FlutterDisplayMode.supported;
     return modes.firstWhereOrNull((element) => element.refreshRate.round() == refreshRate.value) ?? DisplayMode.auto;
   }

@@ -30,7 +30,7 @@ class ThemingPanelController extends StatefulController {
   @override
   void onReady() async {
     super.onReady();
-    if (!kIsWeb && !kIsDesktop) {
+    if (!kIsWeb && Platform.isAndroid) {
       () async {
         modes.value = await FlutterDisplayMode.supported;
         refreshRates.value = modes.map((e) => e.refreshRate.round()).toSet().toList();

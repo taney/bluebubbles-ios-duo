@@ -26,7 +26,7 @@ import 'package:get_it/get_it.dart';
 IntentsService get IntentsSvc => GetIt.I<IntentsService>();
 
 class IntentsService {
-  late final StreamSubscription sub;
+  StreamSubscription? sub;
 
   /// When a notification tap triggers navigation to a specific chat, this is
   /// set synchronously (before any async gap) so that [onAppResume] can skip
@@ -34,7 +34,7 @@ class IntentsService {
   String? pendingOpenChatGuid;
 
   Future<void> init() async {
-    if (kIsWeb || kIsDesktop) return;
+    if (kIsWeb || kIsDesktop || Platform.isIOS) return;
 
     // getInitialIntent() reflects Activity.getIntent() at attach time, which fires
     // on every new/recreated Activity — including cases where the OS destroyed the
@@ -55,7 +55,7 @@ class IntentsService {
   }
 
   void close() async {
-    await sub.cancel();
+    await sub?.cancel();
   }
 
   /// Android keeps the bubble's engine for the next bubble, which must not start on this chat.

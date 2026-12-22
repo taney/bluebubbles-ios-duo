@@ -3,6 +3,7 @@ import 'package:bluebubbles/helpers/helpers.dart';
 import 'package:bluebubbles/app/components/custom/custom_bouncing_scroll_physics.dart';
 import 'package:bluebubbles/database/models.dart';
 import 'package:bluebubbles/services/services.dart';
+import 'package:bluebubbles/utils/logger/logger.dart';
 import 'package:collection/collection.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flex_color_scheme/flex_color_scheme.dart';
@@ -57,10 +58,14 @@ class ThemesService {
   Future<void> init() async {
     // on Linux these block the GTK thread and freeze the splash
     // spinner; defer to initDynamicColorsDeferred (post-splash) instead.
-    if (!(kIsDesktop && Platform.isLinux)) {
-      monetPalette = await DynamicColorPlugin.getCorePalette();
-      if (kIsDesktop) {
-        desktopAccentColor = await DynamicColorPlugin.getAccentColor();
+    if (!Platform.isIOS && !(kIsDesktop && Platform.isLinux)) {
+      try {
+        monetPalette = await DynamicColorPlugin.getCorePalette();
+        if (kIsDesktop) {
+          desktopAccentColor = await DynamicColorPlugin.getAccentColor();
+        }
+      } catch (e, s) {
+        Logger.warn("Failed to load dynamic colors", error: e, trace: s, tag: "ThemesService");
       }
     }
 

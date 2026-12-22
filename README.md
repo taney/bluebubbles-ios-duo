@@ -91,6 +91,8 @@ Private API setup: [helper bundle installation](https://docs.bluebubbles.app/hel
 - Show camera capture on the iOS skin
 - Show app version and build number in Settings
 - Added an unsigned IPA GitHub Release workflow
+- Adopted the iOS 27 `UIScene` lifecycle (`UIApplicationSceneManifest` + `FlutterImplicitEngineDelegate`) for Xcode 27.1 / iPhone Duo launch stability
+- Hardened iOS startup: guarded Android-only display-mode, receive-intent, dynamic-color, and MLKit plugins, deferred iOS notification permission prompts until post-frame, and wrapped `initStartupServices` so any startup error renders a scrollable error screen with version/build info
 
 ---
 

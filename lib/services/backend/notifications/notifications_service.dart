@@ -110,19 +110,20 @@ class NotificationsService {
       if (kIsDesktop) {
         DesktopNotifications.registerMessageInteractionHandler(_handleDesktopMessageInteraction);
       }
-      await flnp.initialize(
-        settings: InitializationSettings(
-          android: const AndroidInitializationSettings('ic_stat_icon'),
-          iOS: const DarwinInitializationSettings(
-            requestAlertPermission: true,
-            requestBadgePermission: true,
-            requestSoundPermission: true,
-            defaultPresentAlert: true,
-            defaultPresentBadge: true,
-            defaultPresentSound: true,
-            defaultPresentBanner: true,
-            defaultPresentList: true,
-          ),
+      try {
+        await flnp.initialize(
+          settings: InitializationSettings(
+            android: const AndroidInitializationSettings('ic_stat_icon'),
+            iOS: const DarwinInitializationSettings(
+              requestAlertPermission: false,
+              requestBadgePermission: false,
+              requestSoundPermission: false,
+              defaultPresentAlert: true,
+              defaultPresentBadge: true,
+              defaultPresentSound: true,
+              defaultPresentBanner: true,
+              defaultPresentList: true,
+            ),
           macOS: const DarwinInitializationSettings(
             requestAlertPermission: false,
             requestBadgePermission: false,
@@ -157,20 +158,23 @@ class NotificationsService {
             }
           }
         },
-      );
-      if (kIsDesktop) {
+        ).timeout(const Duration(seconds: 5));
+        if (kIsDesktop) {
         DesktopNotifications.registerPlugin(flnp);
         return;
       }
-      final details = await flnp.getNotificationAppLaunchDetails();
-      if (details != null && details.didNotificationLaunchApp && details.notificationResponse?.payload != null) {
-        if (GetIt.I.isRegistered<IntentsService>()) {
-          // didNotificationLaunchApp means this tap is what launched the app — the
-          // widget tree is starting fresh, so activeChat can't be trusted here.
-          IntentsSvc.openChat(details.notificationResponse!.payload!, isInitialIntent: true);
-        } else {
-          Logger.warn('IntentsService not registered, cannot process notification launch payload');
+        final details = await flnp.getNotificationAppLaunchDetails().timeout(const Duration(seconds: 5), onTimeout: () => null);
+        if (details != null && details.didNotificationLaunchApp && details.notificationResponse?.payload != null) {
+          if (GetIt.I.isRegistered<IntentsService>()) {
+            // didNotificationLaunchApp means this tap is what launched the app — the
+            // widget tree is starting fresh, so activeChat can't be trusted here.
+            IntentsSvc.openChat(details.notificationResponse!.payload!, isInitialIntent: true);
+          } else {
+            Logger.warn('IntentsService not registered, cannot process notification launch payload');
+          }
         }
+      } catch (e, s) {
+        Logger.warn("Failed to initialize local notifications plugin", error: e, trace: s, tag: "NotificationsService");
       }
     }
   }

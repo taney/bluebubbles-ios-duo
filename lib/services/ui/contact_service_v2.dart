@@ -183,15 +183,19 @@ class ContactServiceV2 {
     // The isolate does not need to perform these operations on startup as no state is required.
     // The UI thread will use the notifyHandlesUpdated method to update UI components as needed.
     if (!headless) {
-      await hasContactAccess;
-      Logger.info('[ContactServiceV2] Contact access: $_hasContactAccess');
-      // Desktop pulls from the server in the incremental sync that follows launch
-      if (!kIsDesktop) await syncContactsToHandles(wait: false);
+      try {
+        await hasContactAccess.timeout(const Duration(seconds: 5), onTimeout: () => false);
+        Logger.info('[ContactServiceV2] Contact access: $_hasContactAccess');
+        // Desktop pulls from the server in the incremental sync that follows launch
+        if (!kIsDesktop) await syncContactsToHandles(wait: false);
 
-      // Subscribe to device contact change events (mobile only)
-      if (!kIsDesktop && !kIsWeb) {
-        _contactChangeListener = (_) => _onContactsDbChanged();
-        _contactChangeSubscription = fc.FlutterContacts.onDatabaseChange.listen(_contactChangeListener!);
+        // Subscribe to device contact change events (mobile only)
+        if (!kIsDesktop && !kIsWeb) {
+          _contactChangeListener = (_) => _onContactsDbChanged();
+          _contactChangeSubscription = fc.FlutterContacts.onDatabaseChange.listen(_contactChangeListener!);
+        }
+      } catch (e, s) {
+        Logger.warn('[ContactServiceV2] Non-fatal error during contacts init', error: e, trace: s);
       }
     } else {
       Logger.info('[ContactServiceV2] Headless mode, skipping contact sync opeerations');

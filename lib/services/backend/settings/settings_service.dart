@@ -57,19 +57,27 @@ class SettingsService {
     );
 
     if (!headless && !kIsWeb && !kIsDesktop) {
-      // Parallelize independent operations
+      // Parallelize independent operations (BaseLogger is not registered yet at this point)
       try {
         await Future.wait([
-          LocalAuthentication().isDeviceSupported().then((value) => _canAuthenticate = value),
-          settings.getDisplayMode().then((mode) {
-            if (mode != DisplayMode.auto) {
-              FlutterDisplayMode.setPreferredMode(mode);
-            }
-          }),
+          LocalAuthentication()
+              .isDeviceSupported()
+              .timeout(const Duration(seconds: 5), onTimeout: () => false)
+              .then((value) => _canAuthenticate = value),
+          if (Platform.isAndroid)
+            settings.getDisplayMode().then((mode) {
+              if (mode != DisplayMode.auto) {
+                FlutterDisplayMode.setPreferredMode(mode);
+              }
+            }),
         ]);
       } catch (e, s) {
-        Logger.warn("Failed to apply display mode or biometric check at startup",
-            error: e, trace: s, tag: 'SettingsService');
+        if (GetIt.I.isRegistered<BaseLogger>()) {
+          Logger.warn("Failed to apply display mode or biometric check at startup",
+              error: e, trace: s, tag: 'SettingsService');
+        } else {
+          debugPrint("SettingsService: failed display mode or biometric check at startup: $e\n$s");
+        }
       }
       // system appearance
       if (settings.immersiveMode.value) {
@@ -119,7 +127,7 @@ class SettingsService {
   }
 
   Future<void> updateDisplayMode() async {
-    if (!kIsWeb && !kIsDesktop) {
+    if (!kIsWeb && Platform.isAndroid) {
       try {
         final mode = await settings.getDisplayMode();
         FlutterDisplayMode.setPreferredMode(mode);

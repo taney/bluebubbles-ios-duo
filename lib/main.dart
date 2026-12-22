@@ -107,18 +107,21 @@ Future<Null> initApp(bool bubble, List<String> arguments) async {
       };
     }
 
-    await StartupTasks.initStartupServices(isBubble: bubble);
-
     /* ----- RANDOM STUFF INITIALIZATION ----- */
     HttpOverrides.global = CustomHttpContext();
     dynamic exception;
     StackTrace? stacktrace;
 
     FlutterError.onError = (details) {
-      Logger.error("Rendering Error: ${details.exceptionAsString()}", error: details.exception, trace: details.stack);
+      if (GetIt.I.isRegistered<BaseLogger>()) {
+        Logger.error("Rendering Error: ${details.exceptionAsString()}", error: details.exception, trace: details.stack);
+      } else {
+        debugPrint("Rendering Error: ${details.exceptionAsString()}\n${details.stack}");
+      }
     };
 
     try {
+      await StartupTasks.initStartupServices(isBubble: bubble);
       // Once all the services are initialized, we need to perform some
       // startup tasks to ensure that the app has the information it needs.
       StartupTasks.onStartup().then((_) {
@@ -132,7 +135,11 @@ Future<Null> initApp(bool bubble, List<String> arguments) async {
 
       /* ----- MEDIAKIT INITIALIZATION ----- */
       clearLeakedMpvWakeupCallbacks(); // must run first — see media_kit_hot_restart_fix.dart
-      MediaKit.ensureInitialized();
+      try {
+        MediaKit.ensureInitialized();
+      } catch (e, s) {
+        Logger.warn("MediaKit initialization failed", error: e, trace: s);
+      }
 
       /* ----- SPLASH SCREEN INITIALIZATION ----- */
       if (!SettingsSvc.settings.finishedSetup.value && !kIsWeb && !kIsDesktop) {
@@ -154,12 +161,16 @@ Future<Null> initApp(bool bubble, List<String> arguments) async {
       }
 
       /* ----- ANDROID SPECIFIC INITIALIZATION ----- */
-      if (!kIsWeb && !kIsDesktop) {
+      if (!kIsWeb && Platform.isAndroid) {
         /* ----- MLKIT INITIALIZATION ----- */
         // Defer MLKit model check - not critical for startup
         Future.microtask(() async {
-          if (!await EntityExtractorModelManager().isModelDownloaded(EntityExtractorLanguage.english.name)) {
-            EntityExtractorModelManager().downloadModel(EntityExtractorLanguage.english.name, isWifiRequired: false);
+          try {
+            if (!await EntityExtractorModelManager().isModelDownloaded(EntityExtractorLanguage.english.name)) {
+              EntityExtractorModelManager().downloadModel(EntityExtractorLanguage.english.name, isWifiRequired: false);
+            }
+          } catch (e, s) {
+            Logger.warn("MLKit model check failed", error: e, trace: s);
           }
         });
       }
@@ -231,7 +242,9 @@ Future<Null> initApp(bool bubble, List<String> arguments) async {
       Future.microtask(() => FilesystemSvc.checkFont());
     } catch (e, s) {
       print(s.toString());
-      Logger.error("Failure during app initialization!", error: e, trace: s);
+      if (GetIt.I.isRegistered<BaseLogger>()) {
+        Logger.error("Failure during app initialization!", error: e, trace: s);
+      }
       exception = e;
       stacktrace = s;
     }
@@ -254,12 +267,13 @@ Future<Null> initApp(bool bubble, List<String> arguments) async {
       )));
     } else {
       runApp(FailureToStart(e: exception, s: stacktrace));
-      throw Exception("$exception $stacktrace");
     }
   }, (dynamic error, StackTrace stackTrace) {
     print("Failure during app initialization: $error");
     print(stackTrace);
-    Logger.error("Unhandled Exception", trace: stackTrace, error: error);
+    if (GetIt.I.isRegistered<BaseLogger>()) {
+      Logger.error("Unhandled Exception", trace: stackTrace, error: error);
+    }
   });
 }
 
@@ -614,6 +628,9 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         if ((FilesystemSvc.androidInfo?.version.sdkInt ?? 0) >= 33) {
           Permission.notification.request();
         }
+      }
+      if (!kIsWeb && Platform.isIOS) {
+        unawaited(Permission.notification.request().catchError((_) => PermissionStatus.denied));
       }
     });
   }
