@@ -146,6 +146,48 @@ class _PrivateAPIPanelState extends CustomState<PrivateAPIPanel, void, PrivateAP
                     ],
                   ),
                 ),
+                SettingsHeader(iosSubtitle: iosSubtitle, materialSubtitle: materialSubtitle, text: "Stealth Mode"),
+                Obx(
+                  () => SettingsSection(
+                    backgroundColor: tileColor,
+                    children: [
+                      SettingsSwitch(
+                        onChanged: (bool val) async {
+                          SettingsSvc.settings.stealthNeverMarkRead.value = val;
+                          await SettingsSvc.settings.saveOneAsync('stealthNeverMarkRead');
+                        },
+                        initialVal: SettingsSvc.settings.stealthNeverMarkRead.value,
+                        title: "Stealth / Never Mark Read",
+                        subtitle:
+                            "Never automatically mark chats read on your Mac. Use Mark Read on Mac when you want a receipt sent.",
+                        backgroundColor: tileColor,
+                        isThreeLine: true,
+                        leading: const SettingsLeadingIcon(
+                          iosIcon: CupertinoIcons.eye_slash_fill,
+                          materialIcon: Icons.visibility_off,
+                          containerColor: Colors.deepPurple,
+                        ),
+                      ),
+                      const SettingsDivider(),
+                      SettingsSwitch(
+                        onChanged: (bool val) async {
+                          SettingsSvc.settings.stealthKeepLocalUnreadBadge.value = val;
+                          await SettingsSvc.settings.saveOneAsync('stealthKeepLocalUnreadBadge');
+                        },
+                        initialVal: SettingsSvc.settings.stealthKeepLocalUnreadBadge.value,
+                        title: "Keep Local Unread Badge",
+                        subtitle: "Leave the unread dot after peeking at a thread while Stealth Mode is on",
+                        backgroundColor: tileColor,
+                        isThreeLine: true,
+                        leading: const SettingsLeadingIcon(
+                          iosIcon: CupertinoIcons.circle_fill,
+                          materialIcon: Icons.mark_chat_unread,
+                          containerColor: Colors.blue,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 Obx(
                   () => AnimatedSizeAndFade.showHide(
                     show: SettingsSvc.settings.enablePrivateAPI.value,

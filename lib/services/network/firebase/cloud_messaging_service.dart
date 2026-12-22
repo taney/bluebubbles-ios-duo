@@ -26,6 +26,13 @@ class CloudMessagingService {
 
   /// Register this device with FCM
   Future<void> registerDevice() async {
+    // iOS uses native iMessage notifications. The Android FCM method channel is absent,
+    // so never call firebase-auth / com.bluebubbles.messaging here.
+    if (!kIsWeb && Platform.isIOS) {
+      Logger.debug("iOS detected, skipping Android FCM registration", tag: 'FCM-Auth');
+      return;
+    }
+
     // On mobile the user can disable FCM (e.g. they rely on UnifiedPush or the background service).
     // Skip registration entirely in that case: nothing is attempted, so a transient Firebase failure
     // can't surface the "Failed to register FCM device!" banner for a transport they aren't using.

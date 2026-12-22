@@ -4,6 +4,7 @@ import 'package:bluebubbles/app/wrappers/bb_app_bar.dart';
 import 'package:bluebubbles/helpers/helpers.dart';
 import 'package:bluebubbles/app/layouts/settings/widgets/settings_widgets.dart';
 import 'package:bluebubbles/app/wrappers/theme_switcher.dart';
+import 'package:bluebubbles/services/services.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -338,7 +339,7 @@ class _AboutPanelState extends State<AboutPanel> with ThemeHelpers {
                     const SettingsDivider(),
                     SettingsTile(
                       title: "About",
-                      subtitle: "Version and other information",
+                      subtitle: "$appVersion  ·  Build ${FilesystemSvc.packageInfo.buildNumber}",
                       onTap: () => showVersionDialog(context),
                       leading: const SettingsLeadingIcon(
                         iosIcon: CupertinoIcons.info_circle,

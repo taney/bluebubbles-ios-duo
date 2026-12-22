@@ -564,8 +564,8 @@ class StartupTasks {
         final redirectingAway = pendingGuid != null && pendingGuid != activeChat.chat.guid;
         // Settings, Find My or a page over the chat hides it, so it isn't being read and its field mustn't take focus
         final covered = activeChat.isCovered.value;
-        if (!redirectingAway && !covered) {
-          ChatsSvc.setChatHasUnread(activeChat.chat, false);
+        if (!redirectingAway && !covered && !StealthMode.keepLocalUnreadBadge) {
+          ChatsSvc.setChatHasUnread(activeChat.chat, false, privateMark: !StealthMode.blockAutomaticServerMarkRead);
         }
 
         // Another Android engine may have saved messages for this chat while this one was away: a collapsed bubble's

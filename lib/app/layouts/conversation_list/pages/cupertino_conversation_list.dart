@@ -140,11 +140,32 @@ class CupertinoConversationListState extends State<CupertinoConversationList> wi
                                 final chat = ChatsSvc.findChatByGuid(rows[index].guid)!;
 
                                 // No need for Obx here - ConversationTile handles its own reactivity
-                                final child = ConversationTile(
+                                final tile = ConversationTile(
                                   key: Key(chat.guid),
                                   chat: chat,
                                   controller: controller,
                                 );
+                                final child = Obx(() {
+                                  if (!SettingsSvc.settings.stealthNeverMarkRead.value) return tile;
+                                  return Dismissible(
+                                    key: ValueKey('stealth-${chat.guid}'),
+                                    direction: DismissDirection.startToEnd,
+                                    confirmDismiss: (_) async {
+                                      await StealthMode.markReadOnMac(context, chat);
+                                      return false;
+                                    },
+                                    background: Container(
+                                      color: Colors.blue,
+                                      alignment: Alignment.centerLeft,
+                                      padding: const EdgeInsets.only(left: 20),
+                                      child: const Text(
+                                        "Mark Read on Mac",
+                                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                                      ),
+                                    ),
+                                    child: tile,
+                                  );
+                                });
 
                                 final separator = Obx(() => !SettingsSvc.settings.hideDividers.value
                                     ? Padding(

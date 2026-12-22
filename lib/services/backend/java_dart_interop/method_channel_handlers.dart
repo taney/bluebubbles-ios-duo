@@ -300,7 +300,8 @@ class MethodChannelHandlers {
       if (arguments != null) {
         final Chat? chat = Chat.findOne(guid: arguments['chatGuid']);
         if (chat != null) {
-          await chat.toggleHasUnreadAsync(false, clearLocalNotifications: false);
+          await chat.toggleHasUnreadAsync(false,
+              clearLocalNotifications: false, privateMark: !StealthMode.blockAutomaticServerMarkRead);
           ChatsSvc.getChatState(chat.guid)?.updateHasUnreadInternal(false);
           return await _ok();
         }

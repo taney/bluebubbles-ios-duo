@@ -60,10 +60,23 @@ bool get isStoreMsix => isMsix && Platform.resolvedExecutable.contains(r'\23344B
 
 bool get isSideloadMsix => isMsix && !isStoreMsix;
 
+/// Two-pane chat list + conversation layout. iPhone Duo's wide inner display is
+/// treated as a tablet even when the device still reports as a phone.
+bool shouldUseSplitLayout({
+  required bool isPhone,
+  required double width,
+  required double height,
+  required bool tabletMode,
+}) {
+  if (!tabletMode || width <= 600) return false;
+  if (!kIsWeb && Platform.isIOS) return true;
+  return !isPhone || width / height > 0.8;
+}
+
 String get appVersion {
   final info = FilesystemSvc.packageInfo;
   final code = info.buildNumber;
-  final build = Platform.isAndroid ? "+${code.length > 4 ? code.substring(code.length - 4) : code}" : "";
+  final build = (Platform.isAndroid || Platform.isIOS) ? "+${code.length > 4 ? code.substring(code.length - 4) : code}" : "";
   final distribution = isSnap
       ? "_Snap"
       : isFlatpak

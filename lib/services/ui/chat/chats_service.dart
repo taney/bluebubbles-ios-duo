@@ -856,7 +856,7 @@ class ChatsService {
         final id = state.chat.id;
         if (id != null) {
           chatIds.add(id);
-          if (!kIsDesktop && !kIsWeb) {
+          if (!kIsDesktop && !kIsWeb && Platform.isAndroid) {
             MethodChannelSvc.actions.deleteNotification(
               notificationId: id,
               tag: NotificationsService.NEW_MESSAGE_TAG,
@@ -869,8 +869,9 @@ class ChatsService {
       if (chatIds.isEmpty) return;
 
       // Phase 2: DB write + HTTP calls dispatched to background isolate
-      final shouldMark =
-          SettingsSvc.settings.enablePrivateAPI.value && SettingsSvc.settings.privateMarkChatAsRead.value;
+      final shouldMark = !StealthMode.blockAutomaticServerMarkRead &&
+          SettingsSvc.settings.enablePrivateAPI.value &&
+          SettingsSvc.settings.privateMarkChatAsRead.value;
       await ChatInterface.markAllChatsRead(chatIds: chatIds, shouldMarkOnServer: shouldMark);
     } catch (e, stack) {
       Logger.error("Error marking all chats as read", error: e, trace: stack, tag: "ChatsService");
@@ -1038,7 +1039,8 @@ class ChatsService {
     if (clearNotifications) {
       // Defer the observable update to avoid updating during build phase
       Future.microtask(() {
-        setChatHasUnread(chatState.chat, false, force: true);
+        if (StealthMode.keepLocalUnreadBadge) return;
+        setChatHasUnread(chatState.chat, false, force: true, privateMark: !StealthMode.blockAutomaticServerMarkRead);
       });
     }
 
@@ -1247,7 +1249,7 @@ class ChatsService {
     if (isActive) {
       // Force mark as read if chat is active
       actualForce = true;
-      actualPrivateMark = true;
+      actualPrivateMark = !StealthMode.blockAutomaticServerMarkRead;
     }
 
     // Perform DB operation with adjusted parameters

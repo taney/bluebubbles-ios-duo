@@ -9,6 +9,7 @@ import 'package:bluebubbles/helpers/helpers.dart';
 import 'package:bluebubbles/services/backend/interfaces/prefs_interface.dart';
 import 'package:bluebubbles/services/services.dart';
 import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_acrylic/flutter_acrylic.dart';
 import 'package:flutter_displaymode/flutter_displaymode.dart';
@@ -152,6 +153,9 @@ class Settings {
   final RxBool privateSendTypingIndicators = false.obs;
   final RxBool privateMarkChatAsRead = false.obs;
   final RxBool privateManualMarkAsRead = false.obs;
+  /// Default ON for this iOS Duo fork so opening a chat never marks it read on the Mac.
+  final RxBool stealthNeverMarkRead = (!kIsWeb && Platform.isIOS).obs;
+  final RxBool stealthKeepLocalUnreadBadge = false.obs;
   final RxBool privateSubjectLine = false.obs;
   final RxBool privateAPISend = false.obs;
   final RxBool privateAPIAttachmentSend = false.obs;
@@ -447,6 +451,8 @@ class Settings {
       'privateSendTypingIndicators': privateSendTypingIndicators.value,
       'privateMarkChatAsRead': privateMarkChatAsRead.value,
       'privateManualMarkAsRead': privateManualMarkAsRead.value,
+      'stealthNeverMarkRead': stealthNeverMarkRead.value,
+      'stealthKeepLocalUnreadBadge': stealthKeepLocalUnreadBadge.value,
       'privateSubjectLine': privateSubjectLine.value,
       'editLastSentMessageOnUpArrow': editLastSentMessageOnUpArrow.value,
       'redactedMode': redactedMode.value,
@@ -676,6 +682,10 @@ class Settings {
         map['privateMarkChatAsRead'] ?? SettingsSvc.settings.privateMarkChatAsRead.value;
     SettingsSvc.settings.privateManualMarkAsRead.value =
         map['privateManualMarkAsRead'] ?? SettingsSvc.settings.privateManualMarkAsRead.value;
+    SettingsSvc.settings.stealthNeverMarkRead.value =
+        map['stealthNeverMarkRead'] ?? SettingsSvc.settings.stealthNeverMarkRead.value;
+    SettingsSvc.settings.stealthKeepLocalUnreadBadge.value =
+        map['stealthKeepLocalUnreadBadge'] ?? SettingsSvc.settings.stealthKeepLocalUnreadBadge.value;
     SettingsSvc.settings.privateSubjectLine.value =
         map['privateSubjectLine'] ?? SettingsSvc.settings.privateSubjectLine.value;
     SettingsSvc.settings.editLastSentMessageOnUpArrow.value =
@@ -889,6 +899,8 @@ class Settings {
     s.privateSendTypingIndicators.value = map['privateSendTypingIndicators'] ?? false;
     s.privateMarkChatAsRead.value = map['privateMarkChatAsRead'] ?? false;
     s.privateManualMarkAsRead.value = map['privateManualMarkAsRead'] ?? false;
+    s.stealthNeverMarkRead.value = map['stealthNeverMarkRead'] ?? (!kIsWeb && Platform.isIOS);
+    s.stealthKeepLocalUnreadBadge.value = map['stealthKeepLocalUnreadBadge'] ?? false;
     s.privateSubjectLine.value = map['privateSubjectLine'] ?? false;
     s.editLastSentMessageOnUpArrow.value = map['editLastSentMessageOnUpArrow'] ?? false;
     s.redactedMode.value = map['redactedMode'] ?? false;

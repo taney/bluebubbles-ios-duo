@@ -4,6 +4,8 @@
 	<dict>
 		<key>CFBundleDevelopmentRegion</key>
 		<string>$(DEVELOPMENT_LANGUAGE)</string>
+		<key>CFBundleDisplayName</key>
+		<string>BlueBubbles</string>
 		<key>CFBundleExecutable</key>
 		<string>$(EXECUTABLE_NAME)</string>
 		<key>CFBundleIdentifier</key>
@@ -11,7 +13,7 @@
 		<key>CFBundleInfoDictionaryVersion</key>
 		<string>6.0</string>
 		<key>CFBundleName</key>
-		<string>bluebubbles</string>
+		<string>BlueBubbles</string>
 		<key>CFBundlePackageType</key>
 		<string>APPL</string>
 		<key>CFBundleShortVersionString</key>
@@ -21,6 +23,24 @@
 		<key>CFBundleVersion</key>
 		<string>$(FLUTTER_BUILD_NUMBER)</string>
 		<key>LSRequiresIPhoneOS</key>
+		<true/>
+		<key>NSCameraUsageDescription</key>
+		<string>BlueBubbles uses the camera so you can take photos and videos to send in chats.</string>
+		<key>NSContactsUsageDescription</key>
+		<string>BlueBubbles uses your contacts to show names and photos for iMessage conversations.</string>
+		<key>NSFaceIDUsageDescription</key>
+		<string>BlueBubbles uses Face ID to lock the app when authentication is enabled.</string>
+		<key>NSLocalNetworkUsageDescription</key>
+		<string>BlueBubbles uses the local network to find and connect to your BlueBubbles Server.</string>
+		<key>NSLocationWhenInUseUsageDescription</key>
+		<string>BlueBubbles uses your location when you share it in a chat or open Find My.</string>
+		<key>NSMicrophoneUsageDescription</key>
+		<string>BlueBubbles uses the microphone so you can record audio messages and videos.</string>
+		<key>NSPhotoLibraryAddUsageDescription</key>
+		<string>BlueBubbles saves photos and videos from chats to your photo library.</string>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>BlueBubbles uses your photo library so you can attach photos and videos to messages.</string>
+		<key>UIApplicationSupportsIndirectInputEvents</key>
 		<true/>
 		<key>UILaunchStoryboardName</key>
 		<string>LaunchScreen</string>
@@ -42,6 +62,8 @@
 		<key>UIViewControllerBasedStatusBarAppearance</key>
 		<false/>
 		<key>UIStatusBarHidden</key>
+		<false/>
+		<key>UIRequiresFullScreen</key>
 		<false/>
 	</dict>
 </plist>

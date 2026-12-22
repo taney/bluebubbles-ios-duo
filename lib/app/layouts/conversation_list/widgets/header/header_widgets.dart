@@ -1,5 +1,6 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:bluebubbles/app/components/animated_dropdown_menu.dart';
+import 'package:bluebubbles/app/components/stealth_status_badge.dart';
 import 'package:bluebubbles/app/components/avatars/contact_avatar_widget.dart';
 import 'package:bluebubbles/app/layouts/conversation_list/pages/search/search_view.dart';
 import 'package:bluebubbles/app/layouts/conversation_list/widgets/filters/chat_list_filters_sheet.dart';
@@ -27,18 +28,26 @@ class HeaderText extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(right: 10.0),
-      child: AutoSizeText(
-        controller.showArchivedChats
-            ? "Archive"
-            : controller.showUnknownSenders
-                ? "Unknown Senders"
-                : "Messages",
-        style: context.textTheme.headlineLarge!.copyWith(
-          color: context.theme.colorScheme.onSurface,
-          fontWeight: FontWeight.w400,
-          fontSize: fontSize,
-        ),
-        maxLines: 1,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: AutoSizeText(
+              controller.showArchivedChats
+                  ? "Archive"
+                  : controller.showUnknownSenders
+                      ? "Unknown Senders"
+                      : "Messages",
+              style: context.textTheme.headlineLarge!.copyWith(
+                color: context.theme.colorScheme.onSurface,
+                fontWeight: FontWeight.w400,
+                fontSize: fontSize,
+              ),
+              maxLines: 1,
+            ),
+          ),
+          if (!controller.showArchivedChats && !controller.showUnknownSenders) const StealthStatusBadge(),
+        ],
       ),
     );
   }

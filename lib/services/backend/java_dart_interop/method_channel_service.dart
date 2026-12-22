@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
+import 'package:universal_io/io.dart';
 
 // ignore: non_constant_identifier_names
 MethodChannelService get MethodChannelSvc => GetIt.I<MethodChannelService>();
@@ -57,7 +58,14 @@ class MethodChannelService implements MethodChannelServiceDelegate {
   }
 
   Future<void> init({bool headless = false, bool isBubble = false, BinaryMessenger? binaryMessenger}) async {
-    if (kIsWeb || kIsDesktop) return;
+    if (kIsWeb || kIsDesktop || Platform.isIOS) {
+      // iOS has no Kotlin host for com.bluebubbles.messaging. Keep the service
+      // registered so callers can no-op instead of throwing MissingPluginException.
+      actions = MethodChannelActions(this);
+      _handlers = MethodChannelHandlers(this);
+      Logger.debug("Skipping Android method channel on ${kIsWeb ? "web" : Platform.operatingSystem}");
+      return;
+    }
     if (binaryMessenger == null) {
       WidgetsFlutterBinding.ensureInitialized();
     }
@@ -93,7 +101,7 @@ class MethodChannelService implements MethodChannelServiceDelegate {
     // The GlobalIsolate passes a BackgroundIsolateBinaryMessenger whose reply ports are
     // invalidated by concurrent isolate work, causing a fatal SIGABRT. The DartWorker
     // and the main isolate both pass null (direct engine), so they are safe to call this.
-    if (binaryMessenger == null && !headless) unawaited(createAllNotificationChannels());
+    if (binaryMessenger == null && !headless && Platform.isAndroid) unawaited(createAllNotificationChannels());
 
     Logger.debug("MethodChannelService initialized");
   }
@@ -110,9 +118,14 @@ class MethodChannelService implements MethodChannelServiceDelegate {
   }
 
   Future<dynamic> invokeMethod(String method, [dynamic arguments]) async {
-    if (kIsWeb || kIsDesktop) return;
+    if (kIsWeb || kIsDesktop || Platform.isIOS) return;
     Logger.info("Sending method $method to Kotlin");
-    return await channel.invokeMethod(method, arguments);
+    try {
+      return await channel.invokeMethod(method, arguments);
+    } on MissingPluginException catch (e, s) {
+      Logger.warn("Android method channel missing for $method", error: e, trace: s);
+      return null;
+    }
   }
 
   /// Not in the NotificationService to avoid circular dependency.

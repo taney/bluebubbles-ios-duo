@@ -83,7 +83,7 @@ class FirebaseDatabaseService extends GetxService {
       String? url;
       Logger.info("Fetching new server URL from Firebase");
       // Use firebase_dart on web and desktop
-      if (kIsWeb || kIsDesktop) {
+      if (kIsWeb || kIsDesktop || io.Platform.isIOS) {
         // Instantiate the FirebaseDatabase, and try to access the serverUrl field
         final defaultOptions = FirebaseOptions(
           apiKey: SettingsSvc.fcmData.apiKey ?? '',

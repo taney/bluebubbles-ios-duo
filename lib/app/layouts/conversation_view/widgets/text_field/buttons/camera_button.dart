@@ -20,7 +20,7 @@ class CameraButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (kIsWeb || !context.iOS || !Platform.isAndroid) {
+    if (kIsWeb || kIsDesktop || !context.iOS || !(Platform.isAndroid || Platform.isIOS)) {
       return const SizedBox.shrink();
     }
 
