@@ -1,3 +1,4 @@
+import 'package:bluebubbles/app/components/stealth_status_badge.dart';
 import 'package:bluebubbles/app/layouts/conversation_details/conversation_details.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/header/header_widgets.dart';
 import 'package:bluebubbles/app/components/avatars/contact_avatar_group_widget.dart';
@@ -77,6 +78,10 @@ class MaterialHeader extends StatelessWidget implements PreferredSizeWidget {
               ),
             ),
             actions: [
+              const Padding(
+                padding: EdgeInsets.only(right: 4),
+                child: Center(child: StealthStatusBadge()),
+              ),
               Padding(
                 padding: EdgeInsets.only(top: kIsDesktop ? 20 : 0),
                 child: ManualMark(controller: controller),

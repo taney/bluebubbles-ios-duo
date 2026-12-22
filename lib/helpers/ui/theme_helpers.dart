@@ -170,15 +170,21 @@ mixin ThemeHelpers<T extends StatefulWidget> on State<T> {
 
   /// Whether or not to use tablet mode
   bool get showAltLayout =>
-      SettingsSvc.settings.tabletMode.value &&
-      (!context.isPhone || context.width / context.height > 0.8) &&
-      context.width > 600 &&
+      shouldUseSplitLayout(
+        isPhone: context.isPhone,
+        width: context.width,
+        height: context.height,
+        tabletMode: SettingsSvc.settings.tabletMode.value,
+      ) &&
       !LifecycleSvc.isBubble;
 
   bool get showAltLayoutContextless =>
-      SettingsSvc.settings.tabletMode.value &&
-      (!Get.context!.isPhone || Get.context!.width / Get.context!.height > 0.8) &&
-      Get.context!.width > 600 &&
+      shouldUseSplitLayout(
+        isPhone: Get.context!.isPhone,
+        width: Get.context!.width,
+        height: Get.context!.height,
+        tabletMode: SettingsSvc.settings.tabletMode.value,
+      ) &&
       !LifecycleSvc.isBubble;
 
   bool get iOS => CurrentSkin.iOS;

@@ -1,0 +1,94 @@
+name: iOS Release
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  FLUTTER_VERSION: "3.50.0"
+  APP_VERSION: "2.1.6"
+
+jobs:
+  build-and-release:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Select Xcode 27
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.1.app || sudo xcode-select -s /Applications/Xcode_27.app || true
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Create empty .env asset
+        run: touch .env
+
+      - name: Stamp build number
+        run: |
+          echo "BUILD_NUMBER=${{ github.run_number }}" >> "$GITHUB_ENV"
+          echo "IPA_NAME=BlueBubbles-iOS-Duo-v${{ env.APP_VERSION }}-b${{ github.run_number }}-unsigned.ipa" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=v${{ env.APP_VERSION }}-ios-b${{ github.run_number }}" >> "$GITHUB_ENV"
+
+      - name: Flutter pub get
+        run: flutter pub get
+
+      - name: CocoaPods install
+        working-directory: ios
+        run: pod install
+
+      - name: Build unsigned IPA
+        run: |
+          set -euo pipefail
+          if ! flutter build ipa --release --no-codesign \
+            --build-name="${APP_VERSION}" \
+            --build-number="${BUILD_NUMBER}"; then
+            echo "flutter build ipa failed; packaging Runner.app as an unsigned IPA"
+            flutter build ios --release --no-codesign \
+              --build-name="${APP_VERSION}" \
+              --build-number="${BUILD_NUMBER}"
+          fi
+
+          mkdir -p build/ios/ipa
+          if ls build/ios/ipa/*.ipa >/dev/null 2>&1; then
+            found="$(ls build/ios/ipa/*.ipa | head -n 1)"
+            if [ "$(basename "$found")" != "${IPA_NAME}" ]; then
+              mv "$found" "build/ios/ipa/${IPA_NAME}"
+            fi
+          else
+            rm -rf Payload
+            mkdir Payload
+            cp -R build/ios/iphoneos/Runner.app Payload/
+            zip -qry "build/ios/ipa/${IPA_NAME}" Payload
+          fi
+          ls -lh "build/ios/ipa/${IPA_NAME}"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${RELEASE_TAG}" \
+            "build/ios/ipa/${IPA_NAME}" \
+            --title "BlueBubbles iOS Duo ${RELEASE_TAG}" \
+            --notes "$(cat <<EOF
+          Unsigned iPhone Duo IPA for BlueBubbles ${APP_VERSION} (build ${BUILD_NUMBER}).
+
+          Built with Flutter ${FLUTTER_VERSION} on Xcode 27 / iphoneos27.1.
+          Stealth / Never Mark Read is enabled by default on iOS.
+
+          Sideload with AltStore, Sideloadly, or your preferred IPA installer.
+          EOF
+          )"

@@ -1,7 +1,7 @@
 # BlueBubbles App
 iMessage client for Android and Desktop (Windows, Linux). Flutter/Dart.
 Web support exists in the codebase but is **deprecated** — do not design for it.
-iOS and macOS clients are not supported and never will be — do not design for them. (The server component runs on macOS only.)
+This fork ships an iOS client for iPhone Duo, with Stealth / Never Mark Read as a core feature. The server component still runs on macOS only.
 
 ## Code → `lib/CLAUDE.md`
 ## Android native → `android/CLAUDE.md`

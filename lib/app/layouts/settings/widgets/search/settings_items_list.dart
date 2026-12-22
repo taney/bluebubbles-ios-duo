@@ -824,7 +824,7 @@ List<Widget> buildSettingItemList({
     ),
     const SizedBox(height: 16.0),
     SearchableSettingItem(
-      title: "App Version: $appVersion",
+      title: "App Version: $appVersion (build ${FilesystemSvc.packageInfo.buildNumber})",
       searchTags: ["Version"],
       child: Container(),
       onTap: () => showVersionDialog(context),
@@ -833,7 +833,7 @@ List<Widget> buildSettingItemList({
       backgroundColor: tileColor,
       children: [
         SettingsSubtitle(
-          subtitle: "App Version: $appVersion",
+          subtitle: "App Version: $appVersion  ·  Build ${FilesystemSvc.packageInfo.buildNumber}",
           bottomPadding: false,
         ),
       ],

@@ -66,10 +66,12 @@ class NavigatorService {
   /// Returns widthChatListLeft if in tablet mode, and 0 otherwise
   double widthChatListLeft(BuildContext context) => isTabletMode(context) ? _widthChatListLeft ?? 0 : 0;
 
-  bool isTabletMode(BuildContext context) =>
-      (!context.isPhone || context.width / context.height > 0.8) &&
-      SettingsSvc.settings.tabletMode.value &&
-      context.width > 600;
+  bool isTabletMode(BuildContext context) => shouldUseSplitLayout(
+        isPhone: context.isPhone,
+        width: context.width,
+        height: context.height,
+        tabletMode: SettingsSvc.settings.tabletMode.value,
+      );
 
   bool get _tabletLayout {
     final context = _root?.context ?? Get.context;

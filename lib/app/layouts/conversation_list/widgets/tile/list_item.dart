@@ -62,7 +62,9 @@ class ListItem extends StatelessWidget {
                       : action == MaterialSwipeAction.delete
                           ? " Delete"
                           : action == MaterialSwipeAction.mark_read
-                              ? (chat.hasUnreadMessage! ? ' Mark Read' : ' Mark Unread')
+                              ? (StealthMode.neverMarkRead
+                                  ? ' Mark Read on Mac'
+                                  : (chat.hasUnreadMessage! ? ' Mark Read' : ' Mark Unread'))
                               : (chat.isArchived! ? ' Unarchive' : ' Archive'),
               style: const TextStyle(
                 color: Colors.white,
@@ -124,11 +126,15 @@ class ListItem extends StatelessWidget {
             ChatsSvc.removeChat(chat);
             ChatsSvc.softDeleteChat(chat);
           } else if (action == MaterialSwipeAction.mark_read) {
-            final chatState = ChatsSvc.getChatState(chat.guid);
-            if (chatState != null) {
-              ChatsSvc.setChatHasUnread(chatState.chat, !chat.hasUnreadMessage!);
+            if (StealthMode.neverMarkRead) {
+              StealthMode.markReadOnMac(context, chat);
             } else {
-              chat.toggleHasUnreadAsync(!chat.hasUnreadMessage!);
+              final chatState = ChatsSvc.getChatState(chat.guid);
+              if (chatState != null) {
+                ChatsSvc.setChatHasUnread(chatState.chat, !chat.hasUnreadMessage!);
+              } else {
+                chat.toggleHasUnreadAsync(!chat.hasUnreadMessage!);
+              }
             }
           } else if (action == MaterialSwipeAction.archive) {
             final chatState = ChatsSvc.getChatState(chat.guid);

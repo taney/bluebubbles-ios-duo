@@ -412,7 +412,9 @@ class Chat {
           readBefore: readBefore,
         );
       }
-      if (privateMark && (autoSendReadReceipts ?? SettingsSvc.settings.privateMarkChatAsRead.value)) {
+      if (privateMark &&
+          !StealthMode.blockAutomaticServerMarkRead &&
+          (autoSendReadReceipts ?? SettingsSvc.settings.privateMarkChatAsRead.value)) {
         ChatInterface.markChatReadUnread(
           chatGuid: guid,
           markAsRead: !hasUnread,
@@ -661,7 +663,8 @@ class Chat {
     if (id == null) return this;
     this.autoSendReadReceipts = autoSendReadReceipts;
     await saveAsync(updateAutoSendReadReceipts: true);
-    if (autoSendReadReceipts ?? SettingsSvc.settings.privateMarkChatAsRead.value) {
+    if (!StealthMode.blockAutomaticServerMarkRead &&
+        (autoSendReadReceipts ?? SettingsSvc.settings.privateMarkChatAsRead.value)) {
       HttpSvc.chat.markRead(guid);
     }
     return this;

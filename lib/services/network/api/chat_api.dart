@@ -1,3 +1,4 @@
+import 'package:bluebubbles/helpers/backend/stealth_mode.dart';
 import 'package:bluebubbles/services/network/api/base_api.dart';
 import 'package:bluebubbles/services/network/api/message_api.dart';
 import 'package:bluebubbles/services/services.dart';
@@ -146,8 +147,14 @@ class ChatApi {
     });
   }
 
-  /// Mark a chat read by its [guid]
-  Future<Response> markRead(String guid, {CancelToken? cancelToken}) async {
+  /// Mark a chat read by its [guid].
+  ///
+  /// Pass [manual] true only for an explicit "Mark Read on Mac" action. Automatic
+  /// callers are blocked while Stealth / Never Mark Read is enabled.
+  Future<Response> markRead(String guid, {CancelToken? cancelToken, bool manual = false}) async {
+    if (!manual && StealthMode.blockAutomaticServerMarkRead) {
+      return StealthMode.blockedMarkReadResponse(guid);
+    }
     return _svc.runApiGuarded(() async {
       final response = await _svc.dio.post(
         "${_svc.apiRoot}/chat/$guid/read",

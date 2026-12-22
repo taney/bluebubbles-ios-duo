@@ -425,9 +425,9 @@ class IncomingMessageHandler {
       // when this chat is the one currently open.  Clear it on the in-memory
       // object before propagating to the UI so the badge never increments for
       // the active chat, then persist the read state asynchronously.
-      if (ChatsSvc.isChatActive(c.guid)) {
+      if (ChatsSvc.isChatActive(c.guid) && !StealthMode.keepLocalUnreadBadge) {
         c.hasUnreadMessage = false;
-        unawaited(ChatsSvc.setChatHasUnread(c, false, force: true));
+        unawaited(ChatsSvc.setChatHasUnread(c, false, force: true, privateMark: !StealthMode.blockAutomaticServerMarkRead));
       }
 
       // The latest message is linked on the guarded sync path (Chat.addMessage,

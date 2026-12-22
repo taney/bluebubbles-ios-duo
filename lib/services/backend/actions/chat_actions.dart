@@ -8,10 +8,11 @@ import 'package:bluebubbles/services/services.dart';
 import 'package:bluebubbles/utils/logger/logger.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
+import 'package:universal_io/io.dart';
 
 class ChatActions {
   static Future<void> clearNotificationForChat(dynamic data) async {
-    if (kIsDesktop || kIsWeb) return;
+    if (kIsDesktop || kIsWeb || !Platform.isAndroid) return;
     final chatId = data['chatId'] as int;
 
     await MethodChannelSvc.actions.deleteNotification(
@@ -31,6 +32,7 @@ class ChatActions {
     });
 
     if (shouldMarkOnServer &&
+        !StealthMode.blockAutomaticServerMarkRead &&
         SettingsSvc.settings.enablePrivateAPI.value &&
         SettingsSvc.settings.privateMarkChatAsRead.value) {
       for (final c in chats) {
@@ -46,6 +48,7 @@ class ChatActions {
 
     if (shouldMarkOnServer && SettingsSvc.settings.enablePrivateAPI.value) {
       if (markAsRead) {
+        if (StealthMode.blockAutomaticServerMarkRead) return;
         await HttpSvc.chat.markRead(chatGuid);
       } else {
         await HttpSvc.chat.markUnread(chatGuid);

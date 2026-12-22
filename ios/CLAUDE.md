@@ -1,10 +1,14 @@
-# ios/ — iOS Native (Minimal Custom Code)
+# ios/ — iOS Native (iPhone Duo)
 
-Custom Swift: `Runner/AppDelegate.swift` — standard Flutter app delegate (13 lines). Registers plugins only via `GeneratedPluginRegistrant`.
+Custom Swift: `Runner/AppDelegate.swift` — standard Flutter app delegate. Registers plugins only via `GeneratedPluginRegistrant`.
 
-All iOS-specific Flutter behavior is plugin-driven. iOS-specific Dart code lives in:
-- `lib/services/backend/java_dart_interop/` — method channel setup
-- `lib/services/network/` — push notification registration
+Deployment target is iOS 15.0. Bundle ID is `com.heartpressed.bluebubbles`. Display name is `BlueBubbles`.
+
+`Info.plist` includes the privacy usage descriptions, `LaunchScreen`, `UIApplicationSupportsIndirectInputEvents`, and portrait + landscape orientations so the app can render edge-to-edge on iPhone Duo.
+
+`Podfile` pins `platform :ios, '15.0'` and forces `IPHONEOS_DEPLOYMENT_TARGET = '15.0'` on every pod.
+
+Android-only method channels (`com.bluebubbles.messaging`) are no-ops on iOS. Foreground notifications use `flutter_local_notifications` with `DarwinInitializationSettings`. Background push is unused because native iMessage already notifies.
 
 ## Adding a Method Channel on iOS
 1. Add the channel handler in `AppDelegate.swift` inside `application(_:didFinishLaunchingWithOptions:)`

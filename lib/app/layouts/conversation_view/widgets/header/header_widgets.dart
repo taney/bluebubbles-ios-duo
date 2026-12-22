@@ -28,11 +28,15 @@ class ManualMarkState extends State<ManualMark> with ThemeHelpers {
 
   @override
   Widget build(BuildContext context) {
-    final manualMark = SettingsSvc.settings.enablePrivateAPI.value &&
-        SettingsSvc.settings.privateManualMarkAsRead.value &&
-        !(chat.autoSendReadReceipts ?? false);
     return Obx(() {
-      if (!manualMark && !widget.controller.inSelectMode.value) return const SizedBox.shrink();
+      SettingsSvc.settings.stealthNeverMarkRead.value;
+      SettingsSvc.settings.privateManualMarkAsRead.value;
+      SettingsSvc.settings.enablePrivateAPI.value;
+      final stealth = StealthMode.neverMarkRead;
+      final manualMark = SettingsSvc.settings.enablePrivateAPI.value &&
+          SettingsSvc.settings.privateManualMarkAsRead.value &&
+          !(chat.autoSendReadReceipts ?? false);
+      if (!stealth && !manualMark && !widget.controller.inSelectMode.value) return const SizedBox.shrink();
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -57,7 +61,9 @@ class ManualMarkState extends State<ManualMark> with ThemeHelpers {
                     ? null
                     : marked
                         ? "Mark Unread"
-                        : "Mark Read",
+                        : stealth
+                            ? "Mark Read on Mac"
+                            : "Mark Read",
             onPressed: () async {
               if (widget.controller.inSelectMode.value) {
                 for (Message m in widget.controller.selected) {
@@ -68,11 +74,19 @@ class ManualMarkState extends State<ManualMark> with ThemeHelpers {
                 return;
               }
               if (marking) return;
+              if (stealth && !marked) {
+                await StealthMode.markReadOnMac(context, chat);
+                if (!mounted) return;
+                setState(() {
+                  marked = true;
+                });
+                return;
+              }
               setState(() {
                 marking = true;
               });
               if (!marked) {
-                await HttpSvc.chat.markRead(chat.guid);
+                await HttpSvc.chat.markRead(chat.guid, manual: true);
               } else {
                 await HttpSvc.chat.markUnread(chat.guid);
               }

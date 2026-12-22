@@ -113,6 +113,21 @@ class NotificationsService {
       await flnp.initialize(
         settings: InitializationSettings(
           android: const AndroidInitializationSettings('ic_stat_icon'),
+          iOS: const DarwinInitializationSettings(
+            requestAlertPermission: true,
+            requestBadgePermission: true,
+            requestSoundPermission: true,
+            defaultPresentAlert: true,
+            defaultPresentBadge: true,
+            defaultPresentSound: true,
+            defaultPresentBanner: true,
+            defaultPresentList: true,
+          ),
+          macOS: const DarwinInitializationSettings(
+            requestAlertPermission: false,
+            requestBadgePermission: false,
+            requestSoundPermission: false,
+          ),
           linux: const LinuxInitializationSettings(defaultActionName: 'Open'),
           windows: WindowsInitializationSettings(
             appName: 'BlueBubbles',
@@ -243,6 +258,25 @@ class NotificationsService {
       // Avatar loading is deferred to _buildAndShowToast — don't load it here.
       _lock.synchronized(
           () => showDesktopNotif(text, chat, title, contactName, message, isReaction, message.isGroupEvent));
+    } else if (!kIsWeb && Platform.isIOS) {
+      // Foreground / in-app banners only. Native iMessage already covers background push.
+      if (message.guid != null) {
+        await flnp.show(
+          id: chat.id ?? message.guid.hashCode,
+          title: title,
+          body: text,
+          notificationDetails: const NotificationDetails(
+            iOS: DarwinNotificationDetails(
+              presentAlert: true,
+              presentBadge: true,
+              presentSound: true,
+              presentBanner: true,
+              presentList: true,
+            ),
+          ),
+          payload: guid,
+        );
+      }
     } else {
       if (message.guid != null && message.dateCreated != null) {
         if (!GetIt.I.isRegistered<MethodChannelService>()) {
@@ -337,6 +371,22 @@ class NotificationsService {
       }
     } else if (kIsDesktop) {
       _lock.synchronized(() async => await showPersistentDesktopFaceTimeNotif(callUuid, caller, chatIcon, isAudio));
+    } else if (!kIsWeb && Platform.isIOS) {
+      await flnp.show(
+        id: callUuid?.hashCode ?? Random().nextInt(9998) + 1,
+        title: title,
+        body: text,
+        notificationDetails: const NotificationDetails(
+          iOS: DarwinNotificationDetails(
+            presentAlert: true,
+            presentBadge: true,
+            presentSound: true,
+            presentBanner: true,
+            presentList: true,
+          ),
+        ),
+        payload: callUuid,
+      );
     } else {
       final numeric = callUuid?.numericOnly();
       await MethodChannelSvc.actions.createIncomingFaceTimeNotification(
@@ -355,7 +405,9 @@ class NotificationsService {
   Future<void> clearFaceTimeNotification(String callUuid) async {
     if (kIsDesktop) {
       await clearDesktopFaceTimeNotif(callUuid);
-    } else if (!kIsWeb) {
+    } else if (!kIsWeb && Platform.isIOS) {
+      await flnp.cancel(id: callUuid.hashCode);
+    } else if (!kIsWeb && Platform.isAndroid) {
       final numeric = callUuid.numericOnly();
       MethodChannelSvc.actions.deleteNotification(
         notificationId: int.parse(numeric.substring(0, min(8, numeric.length))),
@@ -631,7 +683,7 @@ class NotificationsService {
     }
 
     if (interaction.action == 'mark-read') {
-      chat.toggleHasUnreadAsync(false);
+      chat.toggleHasUnreadAsync(false, privateMark: !StealthMode.blockAutomaticServerMarkRead);
       EventDispatcher().emit('refresh', null);
       return;
     }
@@ -742,6 +794,13 @@ class NotificationsService {
             ongoing: false,
             onlyAlertOnce: false,
               styleInformation: const BigTextStyleInformation('')),
+          iOS: const DarwinNotificationDetails(
+            presentAlert: true,
+            presentBadge: true,
+            presentSound: true,
+            presentBanner: true,
+            presentList: true,
+          ),
         ),
       );
     }
@@ -789,6 +848,13 @@ class NotificationsService {
           priority: Priority.max,
           importance: Importance.max,
           color: HexColor("4990de"),
+        ),
+        iOS: const DarwinNotificationDetails(
+          presentAlert: true,
+          presentBadge: true,
+          presentSound: true,
+          presentBanner: true,
+          presentList: true,
         ),
       ),
       payload: chat.guid + (scheduled ? "-scheduled" : ""),

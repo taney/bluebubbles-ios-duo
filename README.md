@@ -1,109 +1,108 @@
-# BlueBubbles
+# BlueBubbles iOS Duo
 
-BlueBubbles is an open-source, cross-platform ecosystem of apps that brings iMessage to Android, Windows, Linux, and the web. Send messages, media, reactions, and more — all from your non-Apple devices.
+BlueBubbles iOS Duo is Taney's iPhone fork of [BlueBubbles](https://github.com/BlueBubblesApp/bluebubbles-app), based on upstream `master` / `v2.1.6+96`. It brings the BlueBubbles client to iPhone, with full-bleed layout support for iPhone Duo and a strict Stealth mode that never marks chats read on the Mac unless you ask it to.
 
-> **Note:** BlueBubbles requires a Mac running the BlueBubbles Server and an active Apple ID. A macOS virtual machine on Windows or Linux works as well.
+BlueBubbles still needs a Mac running the BlueBubbles Server and an Apple ID signed into Messages.
 
----
-
-## Features
-
-### Core Messaging
-
-- Send and receive iMessages, SMS, and MMS
-- View and send tapbacks, stickers, and emoji reactions
-- Full support for read receipts and delivered timestamps
-- Threaded replies (requires macOS 11+)
-- Create new chats and group conversations
-- Mute or archive conversations
-- Share your location
-
-### Customization
-
-- Robust theming engine with light and dark mode support
-- Choose between iOS, Material, or Samsung-style UI skins
-- Extensive settings to personalize your experience
-- Full cross-platform support — message from Android, Linux, Windows, and macOS
-
-### Private API Features
-
-With optional Private API setup, you can unlock deeper iMessage integration:
-
-- Send and receive typing indicators in real time
-- Send tapbacks, subject lines, message effects, and replies
-- Automatically mark chats as read on your Mac
-- Rename group chats and manage participants
-
-> Private API features require additional configuration. See the [Private API setup guide](https://docs.bluebubbles.app/helper-bundle/installation) for instructions.
+This project is not affiliated with Apple. iMessage is a trademark of Apple Inc.
 
 ---
 
-## Screenshots
+## Stealth Mode (Never Mark Read)
 
-<table>
-  <tr>
-    <td align="center">Chat List</td>
-    <td align="center">Message View</td>
-    <td align="center">Private API Features</td>
-  </tr>
-  <tr>
-    <td><img src="https://raw.githubusercontent.com/BlueBubblesApp/bluebubbles-app/master/screenshots/Samsung%20Galaxy%20S10%2B%20Prism%20Black%20-%20imessage_framed.png" width=270></td>
-    <td><img src="https://raw.githubusercontent.com/BlueBubblesApp/bluebubbles-app/master/screenshots/Samsung%20Galaxy%20S10+%20Prism%20Black%20-%20messaging_framed.png" width=270></td>
-    <td><img src="https://raw.githubusercontent.com/BlueBubblesApp/bluebubbles-app/master/screenshots/Samsung%20Galaxy%20S10+%20Prism%20Black%20-%20privateAPI_framed.png" width=270></td>
-  </tr>
-</table>
+Stealth Mode is the core feature of this fork. On iOS it is **on by default**.
 
----
+When **Stealth / Never Mark Read** is enabled:
 
-## Getting Started
+- Opening a chat does not mark it read on the Mac
+- Incoming messages in an open chat do not mark the thread read on the Mac
+- Returning to the app does not mark the active chat read
+- Per-chat automatic read receipts are ignored
+- **Mark All as Read** only clears local unread state
+- Notification mark-read actions do not mark the chat read on the Mac
 
-1. Download and install the **BlueBubbles Server** on your Mac: [Server releases](https://github.com/BlueBubblesApp/BlueBubbles-Server/releases)
-2. Download the **BlueBubbles client app** for your platform: [Client releases](https://github.com/BlueBubblesApp/blueBubbles-app/releases)
-3. Follow the [installation guide](https://bluebubbles.app/install/) to connect everything together
+The Mac is updated only when you explicitly tap **Mark Read on Mac** in the chat header or use the chat-list swipe action. That action asks for confirmation, then marks the chat read on the Mac and sends a read receipt.
 
-The client is also available on:
+A **Stealth** badge appears in the chat list and conversation header while the mode is active.
 
-- [Google Play](https://play.google.com/store/apps/details?id=com.bluebubbles.messaging)
-- [Snap Store](https://snapcraft.io/bluebubbles)
-- [Flathub](https://flathub.org/apps/app.bluebubbles.BlueBubbles)
-- [Microsoft Store](https://www.microsoft.com/store/productId/9P3XF8KJ0LSM)
+Optional companion setting: **Keep Local Unread Badge**. When this is on, peeking at a thread leaves the local unread dot in place.
+
+Find both toggles in **Settings → Private API**.
 
 ---
 
-## Community
+## iPhone Duo
 
-We have an active and welcoming community. Come say hello, get help, or follow along with development:
+This fork is tuned for iPhone Duo and current iOS:
 
-- **Discord:** [discord.gg/6nrGRHT](https://discord.gg/6nrGRHT) — the best place for support, feedback, and general chat
-- **Reddit:** [r/BlueBubbles](https://www.reddit.com/r/BlueBubbles/)
-- **Website:** [bluebubbles.app](https://bluebubbles.app)
-- **Documentation:** [docs.bluebubbles.app](https://docs.bluebubbles.app)
-- **FAQ:** [bluebubbles.app/faq](https://bluebubbles.app/faq)
+- iOS 15+ deployment target, Xcode 27.1 / `iphoneos27.1`
+- Edge-to-edge full-bleed layout with a launch storyboard, landscape support, and no letterboxing
+- Two-pane split view (chat list + conversation) on the wide inner display
+- Hardware keyboard shortcuts, including Enter to send and Cmd+K to search
+- iOS-skin camera button
+- Foreground local notifications (native iMessage already covers background alerts)
+- Visible app version and build number in Settings
 
----
-
-## Contributing
-
-Contributions are always welcome. Whether it's fixing a bug, improving performance, or adding a new feature — we appreciate the help.
-
-Before getting started, please read [CONTRIBUTING.md](CONTRIBUTING.md) for setup instructions and code conventions.
-
-To report a bug or request a feature, [open an issue on GitHub](https://github.com/BlueBubblesApp/bluebubbles-app/issues). Please search before opening a new ticket.
+Bundle ID: `com.heartpressed.bluebubbles`  
+Display name: `BlueBubbles`
 
 ---
 
-## Donating
+## Install from GitHub Releases
 
-BlueBubbles is free and open-source, maintained entirely by volunteers. If you find the project valuable, consider supporting its development:
+Each push and manual workflow run publishes an unsigned IPA:
 
-[bluebubbles.app/donate](https://bluebubbles.app/donate)
+1. Open this repository's **Releases** page
+2. Download `BlueBubbles-iOS-Duo-v2.1.6-b<RUN_NUMBER>-unsigned.ipa`
+3. Sideload it with AltStore, Sideloadly, or another IPA installer
+4. Trust the developer certificate on the iPhone if iOS asks
+5. Connect the app to your BlueBubbles Server
+
+Release tags look like `v2.1.6-ios-b<RUN_NUMBER>`.
+
+The GitHub Actions workflow builds with Flutter 3.50.0 on the `xcode-27` runner (`iphoneos27.1`) and attaches the IPA to the release.
 
 ---
 
-## Sponsors
+## Server setup
 
-| ![signpath](https://signpath.org/assets/favicon-50x50.png) | Free code signing on Windows provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/) |
-|------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
+1. Install **BlueBubbles Server** on a Mac: [Server releases](https://github.com/BlueBubblesApp/BlueBubbles-Server/releases)
+2. Sign into Messages with the Apple ID you want to use
+3. Enable the Private API helper if you want typing indicators, tapbacks, and **Mark Read on Mac**
+4. Enter the server URL and password in the iOS app
+
+Private API setup: [helper bundle installation](https://docs.bluebubbles.app/helper-bundle/installation)
+
+---
+
+## Changelog
+
+### 2.1.6 iOS Duo
+
+- Forked upstream BlueBubbles `v2.1.6+96` for iPhone
+- Raised the iOS deployment target to 15.0 and set bundle ID `com.heartpressed.bluebubbles`
+- Added Stealth / Never Mark Read, defaulting to on for iOS
+- Added **Mark Read on Mac** in the conversation header and chat-list swipe actions
+- Added the optional Keep Local Unread Badge setting
+- Guarded Android-only notification and FCM method channels on iOS
+- Enabled iOS local notifications for in-app / foreground alerts
+- Enabled split view on the iPhone Duo inner display
+- Enabled hardware keyboard shortcuts on iOS
+- Show camera capture on the iOS skin
+- Show app version and build number in Settings
+- Added an unsigned IPA GitHub Release workflow
+
+---
+
+## Upstream
+
+Application logic, theming, and server protocol support come from the Apache-2.0 licensed [BlueBubbles app](https://github.com/BlueBubblesApp/bluebubbles-app). See [LICENSE](LICENSE).
+
+Upstream docs and community:
+
+- [bluebubbles.app](https://bluebubbles.app)
+- [docs.bluebubbles.app](https://docs.bluebubbles.app)
+- [Discord](https://discord.gg/6nrGRHT)
 
 ---
 

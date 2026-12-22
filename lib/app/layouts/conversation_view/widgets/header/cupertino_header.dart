@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:bluebubbles/app/components/stealth_status_badge.dart';
 import 'package:bluebubbles/app/layouts/conversation_details/conversation_details.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/header/header_widgets.dart';
 import 'package:bluebubbles/app/components/avatars/contact_avatar_group_widget.dart';
@@ -106,10 +107,16 @@ class CupertinoHeader extends StatelessWidget implements PreferredSizeWidget {
                             NavigationSvc.push(context, ConversationDetails(chat: controller.chat));
                           },
                           borderRadius: BorderRadius.circular(10),
-                          child: Padding(
-                            padding: const EdgeInsets.all(3.0),
-                            child: _ChatIconAndTitle(parentController: controller),
-                          ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(3.0),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _ChatIconAndTitle(parentController: controller),
+                                  const StealthStatusBadge(),
+                                ],
+                              ),
+                            ),
                         ),
                       ),
                       Padding(
