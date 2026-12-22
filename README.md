@@ -35,7 +35,7 @@ Find both toggles in **Settings → Private API**.
 
 This fork is tuned for iPhone Duo and current iOS:
 
-- iOS 15+ deployment target, Xcode 27.1 / `iphoneos27.1`
+- iOS 16+ deployment target, Xcode 27.1 / `iphoneos27.1`
 - Edge-to-edge full-bleed layout with a launch storyboard, landscape support, and no letterboxing
 - Two-pane split view (chat list + conversation) on the wide inner display
 - Hardware keyboard shortcuts, including Enter to send and Cmd+K to search
@@ -80,7 +80,7 @@ Private API setup: [helper bundle installation](https://docs.bluebubbles.app/hel
 ### 2.1.6 iOS Duo
 
 - Forked upstream BlueBubbles `v2.1.6+96` for iPhone
-- Raised the iOS deployment target to 15.0 and set bundle ID `com.heartpressed.bluebubbles`
+- Raised the iOS deployment target to 16.0 (required by google_mlkit_commons) and set bundle ID `com.heartpressed.bluebubbles`
 - Added Stealth / Never Mark Read, defaulting to on for iOS
 - Added **Mark Read on Mac** in the conversation header and chat-list swipe actions
 - Added the optional Keep Local Unread Badge setting
